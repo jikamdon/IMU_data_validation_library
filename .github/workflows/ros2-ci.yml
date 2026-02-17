@@ -77,7 +77,7 @@ jobs:
             --event-handlers console_direct+ \
             --return-code-on-test-failure \
             --ctest-args \
-              -R "test_imu_validation_profiles_and_anomalies|test_time_sequence_and_rosbag_replay" \
+              -R "test_imu_validation_profiles_and_anomalies|test_time_sequence_and_rosbag_replay|test_live_topic_data_source|test_example_scenarios" \
               --output-on-failure
 
       - name: Assert new test result XMLs exist
@@ -85,6 +85,8 @@ jobs:
           cd ros_ws
           test -f build/imu_validator/test_results/imu_validator/test_imu_validation_profiles_and_anomalies.gtest.xml
           test -f build/imu_validator/test_results/imu_validator/test_time_sequence_and_rosbag_replay.gtest.xml
+          test -f build/imu_validator/test_results/imu_validator/test_live_topic_data_source.gtest.xml
+          test -f build/imu_validator/test_results/imu_validator/test_example_scenarios.gtest.xml
 
       - name: Show test results
         if: always()
