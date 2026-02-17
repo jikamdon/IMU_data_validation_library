@@ -285,6 +285,11 @@ This structure mirrors framework models:
 
 ## Interfacing scenarios
 
+
+For a step-by-step operator guide for both rosbag and live `/imu/data` validation, see:
+
+- `docs/ROSBAG_AND_LIVE_TOPIC_TUTORIAL.md`
+
 ### 1) Validate IMU data from rosbag
 
 Use the built-in `RosbagImuDataSource` (or run `rosbag_validation_scenario_example`):

@@ -9,10 +9,16 @@ on:
     paths:
       - '**'
       - '.github/workflows/ros2-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ros2-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +65,12 @@ jobs:
             --event-handlers console_direct+ \
             --cmake-args -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DBUILD_TESTING=ON
 
+      - name: Verify scenario example binaries are installed
+        run: |
+          cd ros_ws
+          test -x install/imu_validator/lib/imu_validator/rosbag_validation_scenario_example
+          test -x install/imu_validator/lib/imu_validator/live_topic_validation_scenario_example
+
       - name: Run package tests
         run: |
           source /opt/ros/jazzy/setup.bash
@@ -68,7 +80,7 @@ jobs:
             --event-handlers console_direct+ \
             --return-code-on-test-failure
 
-      - name: Verify new IMU validation suites pass
+      - name: Verify IMU validation and scenario suites pass
         run: |
           source /opt/ros/jazzy/setup.bash
           cd ros_ws
@@ -80,7 +92,7 @@ jobs:
               -R "test_imu_validation_profiles_and_anomalies|test_time_sequence_and_rosbag_replay|test_live_topic_data_source|test_example_scenarios" \
               --output-on-failure
 
-      - name: Assert new test result XMLs exist
+      - name: Assert selected test result XMLs exist
         run: |
           cd ros_ws
           test -f build/imu_validator/test_results/imu_validator/test_imu_validation_profiles_and_anomalies.gtest.xml
@@ -101,6 +113,7 @@ jobs:
         with:
           name: imu-validator-test-results-${{ matrix.build_type }}
           path: |
+            ros_ws/build/imu_validator/test_results/**
             ros_ws/build/imu_validator/Testing/**
             ros_ws/log/latest_test/**
           if-no-files-found: warn
