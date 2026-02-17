@@ -14,6 +14,7 @@ find_package(rosbag2_storage REQUIRED)
 add_library(${PROJECT_NAME}
   src/imu_validator.cpp
   src/imu_validation_test_framework/programmatic_imu_data_source.cpp
+  src/imu_validation_test_framework/live_topic_imu_data_source.cpp
   src/imu_validation_test_framework/rosbag_imu_data_source.cpp
   src/imu_validation_test_framework/scenario_validator.cpp
   src/imu_validation_test_framework/validation_scenario_runner.cpp
@@ -39,6 +40,17 @@ install(
   DESTINATION include
 )
 
+
+add_executable(rosbag_validation_scenario_example
+  examples/rosbag_validation_scenario_example.cpp
+)
+target_link_libraries(rosbag_validation_scenario_example ${PROJECT_NAME})
+
+add_executable(live_topic_validation_scenario_example
+  examples/live_topic_validation_scenario_example.cpp
+)
+target_link_libraries(live_topic_validation_scenario_example ${PROJECT_NAME})
+
 install(
   DIRECTORY config/
   DESTINATION share/${PROJECT_NAME}/config
@@ -46,10 +58,12 @@ install(
 
 install(
   TARGETS ${PROJECT_NAME}
+    rosbag_validation_scenario_example
+    live_topic_validation_scenario_example
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
@@ -81,6 +95,18 @@ if(BUILD_TESTING)
     tests/test_time_sequence_and_rosbag_replay.cpp
   )
   target_link_libraries(test_time_sequence_and_rosbag_replay ${PROJECT_NAME})
+
+  ament_add_gtest(test_live_topic_data_source
+    tests/test_live_topic_data_source.cpp
+  )
+  target_link_libraries(test_live_topic_data_source ${PROJECT_NAME})
+
+  ament_add_gtest(test_example_scenarios
+    tests/test_example_scenarios.cpp
+  )
+  target_link_libraries(test_example_scenarios ${PROJECT_NAME})
+  target_compile_definitions(test_example_scenarios PRIVATE
+    TEST_PLATFORM_PROFILE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/config/platform_profiles")
 endif()
 
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)

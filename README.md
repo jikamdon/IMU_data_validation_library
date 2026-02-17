@@ -282,3 +282,37 @@ This structure mirrors framework models:
 - `ValidationResult`
 - `MessageValidationResult`
 - `ScenarioValidationResult`
+
+## Interfacing scenarios
+
+
+For a step-by-step operator guide for both rosbag and live `/imu/data` validation, see:
+
+- `docs/ROSBAG_AND_LIVE_TOPIC_TUTORIAL.md`
+
+### 1) Validate IMU data from rosbag
+
+Use the built-in `RosbagImuDataSource` (or run `rosbag_validation_scenario_example`):
+
+```bash
+ros2 run imu_validator rosbag_validation_scenario_example \
+  /path/to/imu_session.db3 \
+  /path/to/imu_validator/config/platform_profiles \
+  asv \
+  /imu/data
+```
+
+### 2) Validate live IMU topic `/imu/data`
+
+Use `LiveTopicImuDataSource` to collect a bounded sample window from a running topic, then validate through the same scenario runner flow.
+
+```bash
+ros2 run imu_validator live_topic_validation_scenario_example \
+  /path/to/imu_validator/config/platform_profiles \
+  asv \
+  200 \
+  /imu/data \
+  1500
+```
+
+Arguments are: `<profiles_dir> <profile_id> <sample_limit> [imu_topic] [wait_ms]`.
